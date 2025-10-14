@@ -1,6 +1,7 @@
 ﻿using PKHeX.Core;
 using PKHeX.Core.AutoMod;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 
@@ -35,31 +36,25 @@ namespace SysBot.Pokemon
             Legalizer.EnableEasterEggs = cfg.EnableEasterEggs;
             APILegality.AllowTrainerOverride = cfg.AllowTrainerDataOverride;
             APILegality.AllowBatchCommands = cfg.AllowBatchCommands;
-            APILegality.PrioritizeGame = cfg.PrioritizeGame;
-            APILegality.PrioritizeGameVersion = cfg.PrioritizeGameVersion;
             APILegality.SetBattleVersion = cfg.SetBattleVersion;
             APILegality.Timeout = cfg.Timeout;
+
             var settings = ParseSettings.Settings;
             settings.Handler.CheckActiveHandler = false;
             var validRestriction = new NicknameRestriction { NicknamedTrade = Severity.Fishy, NicknamedMysteryGift = Severity.Fishy };
             settings.Nickname.SetAllTo(validRestriction);
 
-            // As of February 2024, the default setting in PKHeX is Invalid for missing HOME trackers.
-            // If the host wants to allow missing HOME trackers, we need to override the default setting.
-            bool allowMissingHOME = !cfg.EnableHOMETrackerCheck;
-            if (allowMissingHOME)
+            if (!cfg.EnableHOMETrackerCheck)
                 settings.HOMETransfer.Disable();
 
-            // We need all the encounter types present, so add the missing ones at the end.
             var missing = EncounterPriority.Except(cfg.PrioritizeEncounters);
             cfg.PrioritizeEncounters.AddRange(missing);
-            cfg.PrioritizeEncounters = cfg.PrioritizeEncounters.Distinct().ToList(); // Don't allow duplicates.
+            cfg.PrioritizeEncounters = cfg.PrioritizeEncounters.Distinct().ToList();
             EncounterMovesetGenerator.PriorityList = cfg.PrioritizeEncounters;
         }
 
         private static void InitializeTrainerDatabase()
         {
-            // Seed the Trainer Database with enough fake save files so that we return a generation sensitive format when needed.
             string OT = "Trainer";
             ushort TID = 52345;
             ushort SID = 12345;
@@ -70,8 +65,7 @@ namespace SysBot.Pokemon
                 var versions = GameUtil.GetVersionsInGeneration((byte)i, (GameVersion)Latest.Generation);
                 foreach (var v in versions)
                 {
-                    var gameVersion = v;
-                    var fallback = new SimpleTrainerInfo(gameVersion)
+                    var fallback = new SimpleTrainerInfo(v)
                     {
                         Language = lang,
                         TID16 = TID,
@@ -80,8 +74,8 @@ namespace SysBot.Pokemon
                         Generation = (byte)i,
                     };
 
-                    var exist = TrainerSettings.GetSavedTrainerData((byte)gameVersion, (GameVersion)(byte)i, fallback);
-                    if (exist is SimpleTrainerInfo) // not anything from files; this assumes ALM returns SimpleTrainerInfo for non-user-provided fake templates.
+                    var exist = TrainerSettings.GetSavedTrainerData((byte)i, v, fallback);
+                    if (exist is SimpleTrainerInfo)
                         TrainerSettings.Register(fallback);
                 }
             }
@@ -90,22 +84,19 @@ namespace SysBot.Pokemon
         private static void InitializeCoreStrings()
         {
             var lang = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName[..2];
-            LocalizationUtil.SetLocalization(typeof(LegalityCheckStrings), lang);
             LocalizationUtil.SetLocalization(typeof(MessageStrings), lang);
-            RibbonStrings.ResetDictionary(GameInfo.Strings.ribbons);
-            ParseSettings.ChangeLocalizationStrings(GameInfo.Strings.movelist, GameInfo.Strings.specieslist);
         }
 
         public static ITrainerInfo GetTrainerInfo<T>() where T : PKM, new()
         {
             if (typeof(T) == typeof(PK8))
-                return TrainerSettings.GetSavedTrainerData(GameVersion.SWSH, 8);
+                return TrainerSettings.GetSavedTrainerData(8, GameVersion.SWSH);
             if (typeof(T) == typeof(PB8))
-                return TrainerSettings.GetSavedTrainerData(GameVersion.BDSP, 8);
+                return TrainerSettings.GetSavedTrainerData(8, GameVersion.BDSP);
             if (typeof(T) == typeof(PA8))
-                return TrainerSettings.GetSavedTrainerData(GameVersion.PLA, 8);
+                return TrainerSettings.GetSavedTrainerData(8, GameVersion.PLA);
             if (typeof(T) == typeof(PK9))
-                return TrainerSettings.GetSavedTrainerData(GameVersion.SV, 9);
+                return TrainerSettings.GetSavedTrainerData(9, GameVersion.SV);
 
             throw new ArgumentException("Type does not have a recognized trainer fetch.", typeof(T).Name);
         }

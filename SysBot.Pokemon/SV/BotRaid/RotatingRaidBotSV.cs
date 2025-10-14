@@ -94,6 +94,7 @@ namespace SysBot.Pokemon.SV.BotRaid
         private static DateTime _timeForRollBackCheck = DateTime.Now;
         private string _denHexSeed = string.Empty;
         private int _seedMismatchCount;
+        private int _teleportFailureCount;
         private bool _shouldRefreshMap;
         public static bool HasErrored { get; set; }
         private bool _isRecoveringFromReboot;
@@ -698,6 +699,31 @@ namespace SysBot.Pokemon.SV.BotRaid
                             continue;
                         }
 
+                        if (prepareResult == 1 && _teleportFailureCount == 0 && _seedMismatchCount == 0)
+                        {
+                            Log("Raid was skipped. Advancing to next raid in rotation.");
+                            consecutiveErrors = 0;
+
+                            // Close and restart game to move to next raid
+                            await EnqueueEmbed(null, "", false, false, true, false, token).ConfigureAwait(false);
+                            await Task.Delay(0_500, token).ConfigureAwait(false);
+                            await CloseGame(_hub.Config, token).ConfigureAwait(false);
+
+                            // Advance rotation if there are multiple raids
+                            if (_settings.ActiveRaids.Count > 1)
+                            {
+                                RotationCount = (RotationCount + 1) % _settings.ActiveRaids.Count;
+                                Log($"Moving to next raid: {_settings.ActiveRaids[RotationCount].Species}");
+                            }
+
+                            await StartGameRaid(_hub.Config, token).ConfigureAwait(false);
+
+                            if (_settings.RaidSettings.KeepDaySeed)
+                                await OverrideTodaySeed(token).ConfigureAwait(false);
+
+                            continue;
+                        }
+
                         if (!await GetLobbyReady(false, token).ConfigureAwait(false))
                         {
                             continue;
@@ -801,6 +827,14 @@ namespace SysBot.Pokemon.SV.BotRaid
             var mentionedUsers = _settings.ActiveRaids[RotationCount].MentionedUsers;
 
             bool isFreeForAll = !_settings.ActiveRaids[RotationCount].IsCoded || _emptyRaid >= _settings.LobbyOptions.EmptyRaidLimit;
+
+            if (isFreeForAll)
+            {
+                string reason = !_settings.ActiveRaids[RotationCount].IsCoded
+                    ? "raid is configured as not coded (IsCoded = false)"
+                    : $"empty raid limit reached ({_emptyRaid}/{_settings.LobbyOptions.EmptyRaidLimit})";
+                Log($"Raid is Free For All because: {reason}");
+            }
 
             if (!isFreeForAll)
             {
@@ -1530,7 +1564,23 @@ namespace SysBot.Pokemon.SV.BotRaid
                 _seedIndexToReplace = index;
                 Log($"Successfully injected seed {seed:X8} at index {index}");
 
-                await TeleportToInjectedDenLocation(index, crystalType, speciesName, groupID, denIdentifier, token);
+                // Wait for the game to process the injected seed
+                await Task.Delay(2000, token).ConfigureAwait(false);
+
+                // Verify the seed was successfully written and readable
+                uint verifiedSeed = await _raidMemoryManager.ReadSeedAtIndex(index, token);
+                if (verifiedSeed != seed)
+                {
+                    Log($"Warning: Seed verification failed! Expected {seed:X8} but read {verifiedSeed:X8} at index {index}");
+                    return false;
+                }
+                Log($"Seed verified successfully at index {index}: {verifiedSeed:X8}");
+
+                bool teleportSuccess = await TeleportToInjectedDenLocation(index, seed, crystalType, speciesName, groupID, denIdentifier, token);
+                if (!teleportSuccess)
+                {
+                    Log($"Warning: Teleportation failed after seed injection. The raid may not be accessible.");
+                }
 
                 return true;
             }
@@ -1542,9 +1592,10 @@ namespace SysBot.Pokemon.SV.BotRaid
         }
 
         /// <summary>
-        /// Teleports to the den location where we injected the seed 
+        /// Teleports to the den location where we injected the seed
         /// </summary>
-        private async Task TeleportToInjectedDenLocation(int index, TeraCrystalType crystalType, string speciesName, int? groupID, string? denIdentifier, CancellationToken token)
+        /// <returns>True if teleportation was successful, false otherwise</returns>
+        private async Task<bool> TeleportToInjectedDenLocation(int index, uint injectedSeed, TeraCrystalType crystalType, string speciesName, int? groupID, string? denIdentifier, CancellationToken token)
         {
             try
             {
@@ -1564,28 +1615,61 @@ namespace SysBot.Pokemon.SV.BotRaid
                     {
                         await TeleportToDen(eventCoordinates[0], eventCoordinates[1], eventCoordinates[2], token);
                         Log($"Successfully teleported to event den: {denIdentifier}");
-                        return;
+                        return true;
                     }
                 }
 
-                // For regular raids, find the den location by matching the index with active raid data
+                // For regular raids, find the den location by matching BOTH the index AND the injected seed
                 var currentRegion = await DetectCurrentRegion(token);
                 var activeRaids = await GetActiveRaidLocations(currentRegion, token);
 
-                var targetRaid = activeRaids.FirstOrDefault(raid => raid.Index == index);
-                if (targetRaid.DenIdentifier != null)
+                // Log what we actually found at the target index for debugging
+                var raidAtIndex = activeRaids.FirstOrDefault(raid => raid.Index == index);
+                if (raidAtIndex.DenIdentifier != null)
                 {
-                    await TeleportToDen(targetRaid.Coordinates[0], targetRaid.Coordinates[1], targetRaid.Coordinates[2], token);
-                    Log($"Successfully teleported to den: {targetRaid.DenIdentifier} at index {index}");
+                    Log($"Debug: Found raid at index {index}: Den={raidAtIndex.DenIdentifier}, Seed={raidAtIndex.Seed:X8}");
                 }
                 else
                 {
-                    Log($"Could not find coordinates for den at index {index}. No teleportation performed.");
+                    Log($"Debug: No raid found at index {index}");
+                }
+
+                // First, try to find a raid at the expected index with the correct seed
+                var targetRaid = activeRaids.FirstOrDefault(raid => raid.Index == index && raid.Seed == injectedSeed);
+
+                // If not found at expected index, search all active raids for one with the injected seed
+                if (targetRaid.DenIdentifier == null)
+                {
+                    Log($"Warning: Raid at index {index} does not have the injected seed {injectedSeed:X8}. Searching for seed in all active raids...");
+                    targetRaid = activeRaids.FirstOrDefault(raid => raid.Seed == injectedSeed);
+
+                    if (targetRaid.DenIdentifier != null)
+                    {
+                        Log($"Found injected seed {injectedSeed:X8} at den {targetRaid.DenIdentifier} (Index: {targetRaid.Index}) instead of expected index {index}");
+                    }
+                    else
+                    {
+                        Log($"Debug: Searched all {activeRaids.Count} active raids, none have the injected seed {injectedSeed:X8}");
+                    }
+                }
+
+                if (targetRaid.DenIdentifier != null)
+                {
+                    await TeleportToDen(targetRaid.Coordinates[0], targetRaid.Coordinates[1], targetRaid.Coordinates[2], token);
+                    Log($"Successfully teleported to den: {targetRaid.DenIdentifier} at index {targetRaid.Index}");
+                    return true;
+                }
+                else
+                {
+                    Log($"Could not find active raid with injected seed {injectedSeed:X8} at index {index}. No teleportation performed.");
+                    Log($"This may indicate the seed injection failed or the game hasn't updated the raid data yet.");
+                    return false;
                 }
             }
             catch (Exception ex)
             {
                 Log($"Error during teleportation: {ex.Message}");
+                return false;
             }
         }
 
@@ -2042,15 +2126,50 @@ namespace SysBot.Pokemon.SV.BotRaid
 
                 if (distance >= threshold)
                 {
-                    Log($"Player is too far from nearest den (distance: {distance:F2}). Restarting game to teleport.");
+                    _teleportFailureCount++;
+                    Log($"Player is too far from nearest den (distance: {distance:F2}). Teleport failure count: {_teleportFailureCount}");
+
+                    if (_teleportFailureCount >= 3)
+                    {
+                        Log($"Failed to teleport to raid {_teleportFailureCount} times in a row. Skipping this raid and moving to next.");
+                        _teleportFailureCount = 0;
+                        _seedMismatchCount = 0;
+
+                        // Skip to next raid in rotation
+                        await EnqueueEmbed(null, "Raid skipped due to teleportation failures.", false, false, false, false, token).ConfigureAwait(false);
+                        await Task.Delay(0_500, token).ConfigureAwait(false);
+                        return 1; // Return success to move to next raid
+                    }
+
+                    Log("Restarting game to teleport.");
                     await CloseGame(_hub.Config, token).ConfigureAwait(false);
                     await StartGameRaid(_hub.Config, token).ConfigureAwait(false);
                     return 2;
                 }
+                else
+                {
+                    // Successfully near a den, reset teleport failure counter
+                    _teleportFailureCount = 0;
+                }
             }
             else
             {
-                Log("No active dens found. Restarting game to find and teleport to a valid den.");
+                _teleportFailureCount++;
+                Log($"No active dens found. Teleport failure count: {_teleportFailureCount}");
+
+                if (_teleportFailureCount >= 3)
+                {
+                    Log($"Failed to find active dens {_teleportFailureCount} times in a row. Skipping this raid and moving to next.");
+                    _teleportFailureCount = 0;
+                    _seedMismatchCount = 0;
+
+                    // Skip to next raid in rotation
+                    await EnqueueEmbed(null, "Raid skipped - no active dens found.", false, false, false, false, token).ConfigureAwait(false);
+                    await Task.Delay(0_500, token).ConfigureAwait(false);
+                    return 1; // Return success to move to next raid
+                }
+
+                Log("Restarting game to find and teleport to a valid den.");
                 await CloseGame(_hub.Config, token).ConfigureAwait(false);
                 await StartGameRaid(_hub.Config, token).ConfigureAwait(false);
                 return 2;
@@ -2100,6 +2219,7 @@ namespace SysBot.Pokemon.SV.BotRaid
                     Log("Seeds have mismatched 2 times in a row. Refreshing the map.");
                     _shouldRefreshMap = true;
                     _seedMismatchCount = 0;
+                    _teleportFailureCount = 0;
                     return 2;
                 }
 
@@ -2112,7 +2232,9 @@ namespace SysBot.Pokemon.SV.BotRaid
             }
             else
             {
+                // Seeds match - reset all failure counters
                 _seedMismatchCount = 0;
+                _teleportFailureCount = 0;
             }
 
             if (_settings.ActiveRaids[RotationCount].AddedByRACommand)
@@ -2122,6 +2244,14 @@ namespace SysBot.Pokemon.SV.BotRaid
 
                 // Determine if the raid is a "Free For All"
                 bool isFreeForAll = !_settings.ActiveRaids[RotationCount].IsCoded || _emptyRaid >= _settings.LobbyOptions.EmptyRaidLimit;
+
+                if (isFreeForAll)
+                {
+                    string reason = !_settings.ActiveRaids[RotationCount].IsCoded
+                        ? "raid is configured as not coded (IsCoded = false)"
+                        : $"empty raid limit reached ({_emptyRaid}/{_settings.LobbyOptions.EmptyRaidLimit})";
+                    Log($"Raid is Free For All because: {reason}");
+                }
 
                 if (!isFreeForAll)
                 {
@@ -2177,7 +2307,7 @@ namespace SysBot.Pokemon.SV.BotRaid
             foreach (var l in _settings.ActiveRaids[RotationCount].PartyPK)
                 len += l;
 
-            if (len.Length > 1 && _emptyRaid == 0)
+            if (len.Length > 1)
             {
                 Log("Preparing PartyPK. Sit tight.");
                 await Task.Delay(3_000 + settings.ExtraTimePartyPK, token).ConfigureAwait(false);
