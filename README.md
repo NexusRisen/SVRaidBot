@@ -1,184 +1,394 @@
-![GitHub Release](https://img.shields.io/github/v/release/hexbyt3/Svraidbot)
-![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/hexbyt3/Svraidbot/total?color=violet)
+# SVRaidBot
 
+[![Latest version](https://img.shields.io/github/v/release/hexbyt3/SVRaidBot?label=latest%20version)](https://github.com/hexbyt3/SVRaidBot/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/hexbyt3/SVRaidBot/total?color=violet)](https://github.com/hexbyt3/SVRaidBot/releases)
 
-# Sc/Vi RaidBot
- 
-## Hello, and welcome to my RaidBot Project.
+SVRaidBot hosts Tera Raids in Pokémon Scarlet and Violet for you, all day long. It runs on your PC, controls your Switch over Wi-Fi, and posts each raid in your Discord server so people can join.
 
-![image](https://github.com/user-attachments/assets/9d9b5244-9403-420d-8099-c6579b503073)
-![image](https://github.com/user-attachments/assets/023ba97e-0189-435d-9271-c7b3a1be7e54)
-![image](https://github.com/user-attachments/assets/cba6f9c1-ee80-4ef2-9853-527ae06e9a23)
+**[Download the latest version](https://github.com/hexbyt3/SVRaidBot/releases/latest)** (get the file called `SVRaidBot.exe`)
 
+![SVRaidBot with a bot running](https://github.com/user-attachments/assets/9d9b5244-9403-420d-8099-c6579b503073)
 
-# How-To Video
-https://youtu.be/wlFE04oiqGs?si=EDoVRaocGyCapN9n
+## Watch how to set it up
 
+Three short videos. Watch them in order and follow along.
 
-# 📱 Access SVRaidBot from Any Device on Your Network
+| 1. Make your Discord bot | 2. Set up the program | 3. Commands and raids |
+|:---:|:---:|:---:|
+| [![Watch video 1](docs/images/video-1.jpg)](https://genpkm.com/assets/images/tutorials/raidbot-1-discord-bot.mp4) | [![Watch video 2](docs/images/video-2.jpg)](https://genpkm.com/assets/images/tutorials/raidbot-2-program.mp4) | [![Watch video 3](docs/images/video-3.jpg)](https://genpkm.com/assets/images/tutorials/raidbot-3-commands.mp4) |
 
-![image](https://github.com/user-attachments/assets/cc4eb0f2-f3f7-4ee7-82f2-b771f6fbbd56)
+Would you rather read? Every step is written out below.
 
-## Quick Setup
+## Contents
 
-### 1. Enable Network Access (choose one):
-- **Option A:** Right-click SVRaidBot.exe → Run as Administrator
-- **Option B:** Run in admin cmd: `netsh http add urlacl url=http://+:9090/ user=Everyone`
-
-### 2. Allow Through Firewall:
-Run in admin cmd:
-```cmd
-netsh advfirewall firewall add rule name="SVRaidBot Web" dir=in action=allow protocol=TCP localport=9090
-```
-
-### 3. Connect From Your Phone:
-- Get your PC's IP: `ipconfig` (look for IPv4 Address)
-- On your phone: `http://YOUR-PC-IP:9090`
-- Example: `http://192.168.1.100:9090`
-
-## Requirements
-- Same WiFi network
-- Windows Firewall rule (step 2)
-- Admin rights (first time only)
+- [What you need](#what-you-need)
+- [Step 1: Get your Switch ready](#step-1-get-your-switch-ready)
+- [Step 2: Make your Discord bot](#step-2-make-your-discord-bot)
+- [Step 3: Set up the program](#step-3-set-up-the-program)
+- [Step 4: Make yourself the boss](#step-4-make-yourself-the-boss)
+- [Something isn't working](#something-isnt-working)
+- [Choosing your raids](#choosing-your-raids)
+- [All the commands](#all-the-commands)
+- [Settings worth knowing](#settings-worth-knowing)
+- [Control it from your phone](#control-it-from-your-phone)
 
 ---
 
+## What you need
 
-# __Features__
-## Auto Teleport 
-- Teleports user to the nearest raid den if raid den is lost.
-## Raid Requests
-__Adding Requests__
- - Users can request their own raids using command `ra <seed> <difficulty> <storyprogress>`.
- - I have an online seed finder located here for your users to use: [https://genpkm.com/seeds](https://genpkm.com/seeds)
-   
-__Removing Request__
-- Users can remove thier raid request by simply typing the `rqc` command.  This removes them from the queue.
-  
-__RaidView__
-- Users can view a raid embed with all the details of the raid including stats, rewards, and more!  Command `rv <seed> <difficulty> <storyprogress>`
-  
-__Disable Requests__
-- The bot owner can enable or disable requesting raids at the click of a button.
-  
-__Limit Requests__
- - The bot owner can decide how many requests a user can submit in a certain time limit if they wish.
+- **A Switch with custom firmware (Atmosphere).** The bot can't work on a regular Switch.
+- **Pokémon Scarlet or Violet, version 4.0.0,** played far enough that you can do Tera Raids.
+- **Nintendo Switch Online,** because the raids are hosted online.
+- **A Windows PC** on the same home network as your Switch.
+- **A Discord server** that you own or manage.
 
-__GenPKM Web Requests__
- - GenPKM Premium members can request a raid at [genpkm.com/raid-request](https://genpkm.com/raid-request). Between its own raids, the bot picks up one waiting request that matches its game and map, hosts it, and sends the member their private code on the site.
- - Only one bot ever takes a given request, and a member can only have one request open at a time.
- - The code for a web request is never posted to Discord or the shared raids feed.
- - Hosts approved for the Shared Raids Program get requests automatically. Turn it off with `Host GenPKM Raid Requests?` in Raid Settings, and set `GenPKM Host Name` to change the name members see (your in-game name by default).
- - Web requests need one raid bot per program window.
-   
-## Full Event Support
-- Users can request an active event they want.  The bot will auto teleport your player to the nearest Event den and proceed with overwriting the seed.
-- Auto Detects Might and Distribution Group ID's to be used. 
-## Mystery Raids
-- Don't have time to come up with your own raids to add to the list?  Turn on the Mystery Raids function and get a random shiny raid each time!
-## Disable Overworld Spawns
-- Tired of your player getting in random battles with overworld pokemon?  Turn this feature on and there will be no more overworld spawns to deal with!
-## Embed Settings
-- Tons of embed settings for the bot owner to choose from.  Customize it your way!
-## Auto Story Progress 
-- StoryProgress will automatically edit the game flags to change the story progress for you per raid!  No need for two bots anymore for "baby" raids and "adult" raids!  
+> [!WARNING]
+> Going online with custom firmware can get a Switch banned by Nintendo. Use a console and an account you can afford to lose. The bot also changes your save (raids, story progress, where you're standing), so don't use a save you care about.
 
-# __SV Raid Bot Guide__
+---
 
- - **ActiveRaids**
-  - Changing Battle Pokémon - Inside of the collection editor is where all of your requested and auto rotate Pokémon live.  You can change the bots Pokémon by editing the `PartyPK` setting and opening up the editor.  Here, you will put in your desired showdown format for the Pokémon you wish the bot to use for the raid.  The bot will use that Pokémon for that raid only.  Once the raid is done, the original Pokémon that you had first in your party will be used in the next raid unless the next raid also has a PartyPK filled out.
-  - New 4/27/25 - When starting the program for the first time, the bot will automatically add two random shiny raids to your ActiveRaids list.  That way, you don't have to figure out how to add raids and can start right away, especially if you turn the Mystery Raid feature on.  This makes the program a lot more beginner friendly.
-- **RaidSettings**
- - GenerateRaidsFromFile - Set this to `True` and add your own seeds that you want rotated to this file.  When you start up the program for the first time, it will create a new folder called `raidfilessv`    for you and add the `raidsv.txt` file to it.  You will open this file, and add your seeds to it like this `<seed>-<speciesname>-<stars/difficulty>-<storyprogresslevel>`
-   - Example:  If i'm looking at Raidcalc and your settings were  Story Progress: 4* Unlocked and Stars: 3, you would add that seed in as `3739A70B-Goomy-3-4`
-   - As of 10/25/23 I include two templates for you in the folder - paldeaseeds.txt and kitakamiseeds.txt - you can copy those seeds and add to your raidsv.txt file as a starting point.
-  - Save `raidsv.txt` with your new changes.
-  - Start NotRaidBot and the list from raidsv.txt will now begin to populate the list inside of the setting `ActiveRaids`.  
- - SaveSeedsToFile - Set to true so that the bot saves a back up of your current ActiveRaids so you can paste them back to raidsv.txt if you ever need to.
- - RandomRotation - Set to true if you want the bot to do random raids in your ActiveRaids list while also keeping Requested raids a priority.
- - MysteryRaids - Set to true for the bot to randomly inject a shiny raid.  Cannot be used with RandomRotation on.
- - DisableRequests - Disables users from being able to request raids.
- - DisableOverworldSpawns - Stops wild pokemon from spawning in overworld if set to true.  Set back to false to make pokemon spawn.
- - KeepDaySeed - Set this to True so that the bot will inject the correct Today Seed if it rolls over to tomorrow.
- - EnableTimeRollback - Set to true for bot to roll time back 5 hours to prevent the day from changing.
+## Step 1: Get your Switch ready
 
-- **Embed Toggles**
- - RaidEmbedDescription - add any text you want to show on *all* embeds posted at the top.  
- - SelectedTeraIconType - This changes the icons used in your embed.  Icon1 are custom tera icons that look amazing.
- - IncludeMoves - set to true if you want to show the moves the raid mon will have in the embed.
- - IncludeRewards - set to true if you want to show the rewards the raid mon will have in the embed.
- - IncludeSeed - Set to true to show the current raid seed in the embed.
- - IncludeCountdown - Set to true to show time until Raid starts in embed.
- - IncludeTypeAdvantage - Set to true to show super effective types in embed.
- - RewardsToShow - A list of rewards you want to show on your embeds.
- - RequestEmbedTime - Time to wait to post user requested raids to public channel.
- - TakeScreenShot - Set to true to show screenshot of the game in your embeds.
- - ScreenshotTiming - Set to 1500ms or 22000ms to take different screenshots once in raid.
- - HideRaidCode - Hides raid code from embed.
+**Install sys-botbase.** This is the small add-on that lets your PC control your Switch.
 
-- **EventSettings**
- - EventActive - Set to true if Event is active (Might or Distribution).  The bot will auto set this if Event is detected.
- - RaidDeliveryGroupID - The Event Index of the current Event goes here.  The bot will auto set this if Event is detected. 
+1. Download the `.zip` from the [sys-botbase page](https://github.com/olliz0r/sys-botbase/releases/latest). You need version 2.4 or newer.
+2. Unzip it. You'll see a folder named `atmosphere`.
+3. Copy that folder to the main level of your Switch's SD card. If it asks to merge folders, say yes.
+4. Restart your Switch into Atmosphere. The HOME button on a docked Joy-Con glows during startup when it's installed right.
 
-- **LobbyOptions**
- - LobbyMethod
-  -  SkipRaid and it will just skip the raid if it's empty after the specified times defined in `SkipRaidLimit`
-  - Continue - will just continue posting the same raid until someone joins.  
-  - OpenLobby - will open the lobby as Free For All after X amount of Empty Lobbies.
- - Action - Set this to `MashA` so that the bot presses "A" in the game every 3.5s in battle.  `AFK` means the bot will not do anything.
- - ExtraTimeLobbyDisband - once lobby is disbanded, add extra time to return to overworld if needed.  
- - ExtraTimePartyPK - Extra time to wait to switch your lead raid mon to battle with.  Slow switches only.
+**Get the game ready.** In Scarlet or Violet, open Options and set these:
 
-- **RaiderBanList**
- - List - This is where all NID's of banned people go.  Use `ban <playername or NID>` to ban or add them manually here.
- - AllowIfEmpty - Keep false.
+| Option | Set it to |
+|---|---|
+| Text Speed | **Fast** (the bot won't start without this) |
+| Give Nicknames | **Off** |
+| Send to Boxes | **Automatic** |
+| Autosave | **Off** |
 
-- **MiscSettings**
- - DateTimeFormat - Set the time format as it appears on your switch. 
- - UseOvershoot - If true, bot will use overshoot method instead of pressing DDown to get to date/time settings.  If true, be sure to ConfigureRolloverCorrection.
- - DDownClicks - Times bot needs to press DDown to get to Date/Time Settings.
- - ScreenOff - Turns your screen off while playing to preserve LED/Power.   Or use commands `screenOff` or `screenOn`.
-- **DiscordSettings**
-- Token - Add your discord bot token you got from the [Discord Developer Portal](<https://discord.com/developers/applications/>)
-- CommandPrefix - the prefix your bot will use for commands.  Common is $
-- RoleSudo - Tell the bot who it's daddy (or mommy) is.  Go to your server in a channel the bot has permission to read and type `$sudo @YOURUSERNAME`.  The bot is now under your command.
-- ChannelWhitelist - these are channels that you want your bot to listen to commands in.  Use `$addchannel` to add a channel to the bot automatically.
-- LoggingChannels - if you want to log all the stuff your bot puts in the Log Tab of the program but in a channel, use the `$loghere` command.
-- EchoChannels - These are channels you want your raid embeds to post to.  Use command `$aec` to add the channel to this list.
+Then stand right in front of a Tera Raid crystal, **save your game**, and leave it running.
 
-## __Announcement Settings__
+**Get the Switch ready.**
 
-This is helpful if your bot is in several servers and you need to let everyone know that's using it that the bot is online, offline, napping, etc. without having to send out tons of messages yourself.  Just use the `$announce TEXT HERE`command to send out a nice announcement wrapped in a beautiful embed with your choice of thumbnail image and color.
-- AnnouncementThumbnailOption - Set this to your fave pokemon image that i've premade.
-- CustomAnnouncementThumbnailURL - Put the url to your own thumbnail image if you don't like mine.
-- AnnouncementEmbedColor - Self explanatory.
-- RandomAnnouncementThumbnail - set to true if you want it to use random images from my custom thumbnails.  Does not work if you have a custom image you're using.
-- RandomAnnouncementColor - Let the bot choose from the list what color the embed will be this time.
+- Turn off Auto-Sleep: System Settings > Sleep Mode.
+- Write down your Switch's IP address: System Settings > Internet. It looks like `192.168.1.50`. If you can't find it there, look for the Switch in your router's list of devices.
 
-# __In-Game Set Up__
-- Stand in front of your raid crystal
-- In game Options, make sure of the following:
- -  `Give Nicknames` is Off
- - `SendToBoxes` is `Automatic`(in case bot catches raid mon)
- - Auto Save is `Off`
- - Text Speed is `Fast`
-- Start the bot
+---
 
-## __Program Setup__
-- Enter raid description as you like or leave it blank
-- To post raid embeds in a specific channel use the `aec` command.
-- Paste your raid's seed in the Seed parameter.
-- **Code the raid**
- - Set to true if you want a coded raid
-- **TimeToWait**
- - Total time to wait before attempting to enter the raid.
-- **DateTimeFormat**
- - Set the proper date/time format in your settings for when its time to apply rollover correction.
-- **TimeToScrollDownForRollover**
- - For this you want to OVERSHOOT the Date/Time setting
- - ~800 is for Lites, ~950 for OLEDs, and ~920 for V1s
- - Time will vary for everyone.
-- **ConfigureRolloverCorrection**
- - If true will only run the rollovercorrection routine for you to figure out your timing
- - Run this when the game is closed.
+## Step 2: Make your Discord bot
 
+▶️ [Watch this step](https://genpkm.com/assets/images/tutorials/raidbot-1-discord-bot.mp4)
+
+This makes the bot account that will sit in your server.
+
+1. Go to the [Discord Developer Portal](https://discord.com/developers/applications) and sign in with **your own Discord account**. The bot only takes owner commands from the account that made it.
+2. Click **New Application**, give it a name, and click **Create**.
+3. Click **Bot** on the left. Click **Reset Token**, then copy the token. You only get to see it once, so paste it somewhere safe.
+4. Stay on the Bot page and scroll down to **Privileged Gateway Intents**. Turn on **Message Content Intent**, then save.
+
+> [!IMPORTANT]
+> **Don't skip Message Content Intent.** Without it, your bot shows as online but ignores every command you type. This is the most common reason commands don't work.
+
+5. Click **Installation** on the left. Under **Guild Install**, add the `bot` scope. Then add these permissions and save:
+   - View Channels
+   - Send Messages
+   - Embed Links
+   - Attach Files
+   - Read Message History
+   - Add Reactions
+   - Manage Messages
+6. Copy the **Install Link** on that same page, open it in your browser, choose **Add to server**, and pick your server.
+
+Your bot is now in your server. It'll show as offline until you finish Step 3.
+
+> [!CAUTION]
+> Your token is your bot's password. Never share it or show it in a screenshot. If it gets out, click **Reset Token** to get a new one.
+
+---
+
+## Step 3: Set up the program
+
+▶️ [Watch this step](https://genpkm.com/assets/images/tutorials/raidbot-2-program.mp4)
+
+1. Make a new folder on your PC, put [`SVRaidBot.exe`](https://github.com/hexbyt3/SVRaidBot/releases/latest) in it, and open it. If Windows warns you about it, click **More info**, then **Run anyway**.
+
+2. On the **BOTS** page, type your Switch's IP address in the first box. Leave the other boxes alone and click **ADD BOT**.
+
+   ![Type the IP address, then click ADD BOT](docs/images/add-bot.png)
+
+3. Click **CONFIGURATION**, click the little arrow next to **Discord**, and paste your token into **Token**.
+
+   ![Where the token and command prefix go](docs/images/token.png)
+
+4. Look at **CommandPrefix**, right under Token. This is the symbol you type before every command. It starts out as **`$`**. You can change it to something else, like `!`, but whatever is in that box is what you have to type.
+
+5. Click **START ALL** at the top.
+
+   ![Click START ALL](docs/images/start.png)
+
+Now two things should happen:
+
+- Your bot turns **online** in Discord.
+- Your Switch starts moving on its own. The bot will close and reopen the game. That's normal.
+
+You don't have to add any raids to get going. If your list is empty, the bot adds two shiny raids for you.
+
+> [!NOTE]
+> The **X** in the corner only hides the program down by the clock. It keeps running. To really close it, click **EXIT** on the left.
+
+---
+
+## Step 4: Make yourself the boss
+
+▶️ [Watch this step](https://genpkm.com/assets/images/tutorials/raidbot-3-commands.mp4)
+
+Your bot has to be **online** in Discord before you do this.
+
+Go to your Discord server and type these one at a time. If you changed your prefix, use yours in place of `$`.
+
+| Type this | Where | What it does |
+|---|---|---|
+| `$ping` | Any channel | Checks that the bot can hear you. It should answer. |
+| `$addSudo @YourName` | Any channel | Puts you in charge. Tag **yourself**, not the bot. |
+| `$aec` | The channel where you want raids | Posts every raid in this channel. |
+
+The bot answers each one. Your next raid will show up in the channel you picked. **You're done!**
+
+To get into a raid, people click the ✅ under the post and the bot sends them the raid code in a private message.
+
+**Want commands to work in only one channel?** Type `$addChannel` there. Once you've added one channel, the bot stops taking commands in every other channel, except from you.
+
+---
+
+## Something isn't working
+
+### The bot doesn't answer my commands
+
+Go down this list in order. It's nearly always one of the first three.
+
+1. **Is the bot online in Discord?** If not, click **START ALL**. The bot only comes online after you do.
+2. **Are you using the right symbol?** It starts out as `$`, so it's `$addSudo`, not `!addSudo`. Check **CommandPrefix** under CONFIGURATION > Discord.
+3. **Is Message Content Intent on?** Check [Step 2](#step-2-make-your-discord-bot), number 4. After you turn it on, click **EXIT** and open the program again. To test it, tag the bot instead of using the symbol: `@YourBot ping`. If that works and `$ping` doesn't, this is your problem.
+4. **Can the bot see the channel?** Make sure it's allowed to view the channel and send messages there.
+
+### The bot answers with an error
+
+| The bot says | What to do |
+|---|---|
+| Command can only be run by the owner of the bot | Use the Discord account that made the bot in the Developer Portal. The bot must belong to you, not to a Developer Portal team. |
+| You are not permitted to run this command | Run `$addSudo @YourName` first. |
+| You can't use that command here | Commands are limited to certain channels. The bot's owner can type `$addChannel` in this one. |
+
+### The bot is offline
+
+Click **SYSTEM LOGS** and look for a line about Discord. If it says the token was rejected, get a new one with **Reset Token** and paste it in.
+
+**After you change the token, click EXIT and open the program again.** STOP ALL and START ALL aren't enough.
+
+### The Switch doesn't do anything
+
+Click **SYSTEM LOGS** and read the last few lines.
+
+| The log says | What to do |
+|---|---|
+| It can't connect, or keeps trying to reconnect | Check the IP address. It can change when the Switch or router restarts. Make sure the Switch is awake, on the same network, and has sys-botbase. |
+| Text speed should be set to FAST | Change Text Speed to Fast in the game's Options, then save. |
+| Game version is not supported | Update the game to 4.0.0. If you're on a newer version, check for a new SVRaidBot. |
+| sys-botbase version is not supported | Install the [latest sys-botbase](https://github.com/olliz0r/sys-botbase/releases/latest). |
+| Failed to connect online | Check your Switch's internet and Nintendo Switch Online. |
+
+**To change the IP address:** on the BOTS page, stop the bot, click **ACTIONS**, then **Remove**. Then add it again with the new address.
+
+### Raids run, but nothing shows up in Discord
+
+Type `$aec` in the channel where you want them. If you already did, make sure the bot has the **Embed Links** and **Attach Files** permissions there.
+
+### Still stuck?
+
+Open a ticket in [our Discord](https://notpaldea.net). Send a screenshot of **SYSTEM LOGS** and tell us which step you're on. Cover up your token first.
+
+---
+
+## Choosing your raids
+
+Every raid has a **seed**, an 8-character code that decides which Pokémon it is, whether it's shiny, its stats, and its rewards.
+
+### Find a raid
+
+1. Go to the [GenPKM Raid Seed Finder](https://genpkm.com/seeds).
+2. Pick **the bot's game** (Scarlet or Violet) and **the map where the bot is standing**. The same seed gives a different Pokémon in the other game or on another map.
+3. Search, then copy the command from the raid you like. You'll get something like `7A3F09C2 5 6`.
+
+Those three parts are always in the same order:
+
+| Part | Example | What it means |
+|---|---|---|
+| Seed | `7A3F09C2` | Which raid it is |
+| Stars | `5` | How hard it is, 1 to 7 |
+| Story progress | `6` | How far along the game's story is, 3 to 6 |
+
+Story progress has to match the stars:
+
+| Story progress | Stars you can use |
+|---|---|
+| 3 | 1 to 3 |
+| 4 | 1 to 4 |
+| 5 | 3 to 5 |
+| 6 | 3 to 7 |
+
+### Put it in the bot
+
+- **To keep it in your list,** so it comes around again and again: `$arp 7A3F09C2 5 6`
+- **To play it once, soon:** `$ra 7A3F09C2 5 6`
+
+### Let the bot pick
+
+Turn on **Mystery Raids** and the bot comes up with random shiny raids by itself. Go to CONFIGURATION > RotatingRaidSV > Raid Settings and set **Turn Mystery Raids On?** to `True`. While it's on, the bot plays those and the raids people ask for, and skips your own list.
+
+### Event raids
+
+Stand in Paldea, then add the event Pokémon's name to the end: `$ra <seed> <stars> <story progress> Pikachu`. Type `$le` to see which events the bot found.
+
+<details>
+<summary><b>Add a lot of raids at once from a file</b></summary>
+
+1. Start the bot once. It makes a folder called `raidfilessv` next to the program, with a file called `raidsv.txt` in it.
+2. Open `raidsv.txt` and list your raids as `seed-name-stars-story progress`, with a comma between each one:
+
+   ```
+   000091EC-Kricketune-3-6,0000717F-Seviper-3-6
+   ```
+
+3. Save the file. In CONFIGURATION > RotatingRaidSV > Raid Settings, set **Generate Active Raids from file?** to `True`.
+4. Stop and start the bot.
+
+This **replaces** your current list. The setting turns itself back off after it loads the file. When the bot stops, it saves your list to `savedSeeds.txt` in the same folder, so you have a backup.
+
+</details>
+
+<details>
+<summary><b>Choose which Pokémon the bot battles with</b></summary>
+
+The bot uses the first Pokémon in your party. To use a different one for a certain raid, open CONFIGURATION > RotatingRaidSV > **Active Raid List**, click the raid, and paste a Showdown set into **Raid Battler (Showdown Format)**. After that raid, it goes back to your usual one.
+
+</details>
+
+---
+
+## All the commands
+
+These all use `$`. If you changed your prefix, use yours.
+
+### For everyone
+
+| Command | What it does |
+|---|---|
+| `$ra <seed> <stars> <story progress>` | Ask for a raid |
+| `$ra <seed> <stars> <story progress> @friend` | Ask for a private raid with up to 3 friends |
+| `$rv <seed> <stars> <story progress>` | Look at a raid before you ask for it. Click ✅ to add it. |
+| `$rqs` | See your place in line |
+| `$rqc` | Cancel your request |
+| `$vrl` | See the raid list |
+| `$help` | See every command you're allowed to use |
+
+### For you and your helpers
+
+You need `$addSudo` for these.
+
+| Command | What it does |
+|---|---|
+| `$aec` | Post raids in this channel |
+| `$rec` | Stop posting raids in this channel |
+| `$arp <seed> <stars> <story progress>` | Add a raid to your list |
+| `$rrp <number>` | Remove a raid. Get the number from `$vrl`. The first raid is number 0. |
+| `$trp <number>` | Turn a raid on or off |
+| `$tcrp <number>` | Turn the raid code on or off |
+| `$ban <player name>` | Ban a player from your raids |
+| `$ubrr <NID>` | Unban a player |
+| `$lr <number>` and `$lrt <minutes>` | Limit how many raids each person can ask for, and how long they wait after that |
+| `$alb @someone` | Let a person or role skip that limit |
+| `$botStart`, `$botStop`, `$botRestart` | Start, stop, or restart the bot |
+| `$screenOff`, `$screenOn` | Turn the Switch's screen off or on |
+| `$logHere` | Post the bot's log in this channel |
+
+### Only for the bot's owner
+
+This is the Discord account that made the bot.
+
+| Command | What it does |
+|---|---|
+| `$addSudo @someone` and `$removeSudo @someone` | Add or remove a helper |
+| `$addChannel` and `$removeChannel` | Choose which channels take commands |
+| `$announce <message>` | Send a message to every channel that gets your raids |
+| `$repeek` | Send a picture of the Switch's screen |
+
+---
+
+## Settings worth knowing
+
+You can leave almost everything the way it is. These are the ones people ask about. They're all under CONFIGURATION > **RotatingRaidSV**. Click any setting to see what it does at the bottom of the window.
+
+| Setting | Where | What it does |
+|---|---|---|
+| Turn Mystery Raids On? | Raid Settings | Hosts random shiny raids |
+| Rotate Raid List in Random Order? | Raid Settings | Mixes up your list. You can't use it with Mystery Raids. |
+| Disable User Raid Requests? | Raid Settings | Stops people from asking for raids |
+| Join Shared Raids Program | Raid Settings | Sends your raids to GenPKM, and shows them on our public raids page if you're an approved host. It starts out **on**. Set it to `False` to keep your raids to yourself. |
+| Host GenPKM Raid Requests? | Raid Settings | Hosts raids people ask for on [genpkm.com](https://genpkm.com/raid-request), one at a time between yours. Only works for hosts we've approved. |
+| Prevent Day Changes? | Raid Settings | Turns the Switch's clock back so the raids don't reset. Start the bot between 12:01 AM and 7:00 PM on the Switch's clock. |
+| Hide Raid Code from Embed? | Discord Embed Settings | On: people click ✅ to get the code. Off: the code shows in the post. |
+| Use Screenshots? | Discord Embed Settings | Adds a picture from the game to each post |
+| Lobby Method | Raid Lobby Settings | What to do when nobody joins: skip the raid, open it to everyone, or keep trying |
+| DateTimeFormat | Random Settings | Must match how your Switch shows the date. If yours isn't month/day/year, change this. |
+
+<details>
+<summary><b>The bot opens the wrong menu when it changes the clock</b></summary>
+
+The bot holds the stick down to reach the Date and Time setting, and some Switches scroll faster than others.
+
+1. Close the game and stay on the HOME screen.
+2. Under **Random Settings**, set **ConfigureRolloverCorrection** to `True` and start the bot. It'll only practice this one step.
+3. Change **HoldTimeForRollover** until it lands in the right place. Try about 800 for a Switch Lite, 920 for the original Switch, and 950 for an OLED.
+4. Set **ConfigureRolloverCorrection** back to `False`.
+
+</details>
+
+<details>
+<summary><b>Run more than one Switch</b></summary>
+
+Each copy of the program runs one Switch. For a second one, make another folder, put a copy of `SVRaidBot.exe` in it, and set it up the same way.
+
+</details>
+
+---
+
+## Control it from your phone
+
+On the PC that runs the bot, open `http://localhost:9090` in your browser to start, stop, and check on all your bots.
+
+![The control page](https://github.com/user-attachments/assets/cc4eb0f2-f3f7-4ee7-82f2-b771f6fbbd56)
+
+To use that page on your phone:
+
+1. On your PC, right-click the Start button and open **Terminal (Admin)**. Paste in these two lines, one at a time:
+
+   ```
+   netsh http add urlacl url=http://+:9090/ user=Everyone
+   netsh advfirewall firewall add rule name="SVRaidBot Web" dir=in action=allow protocol=TCP localport=9090
+   ```
+
+2. Click **EXIT** in SVRaidBot, then open it again.
+3. Type `ipconfig` in Terminal and find your PC's **IPv4 Address**.
+4. With your phone on the same Wi-Fi, go to `http://YOUR-PC-ADDRESS:9090`. For example, `http://192.168.1.100:9090`.
+
+> [!WARNING]
+> This page has no password. Anyone on your Wi-Fi can use it, so only turn this on at home, and never open port 9090 on your router.
+
+---
+
+## Updates
+
+The program tells you when there's a new version. You can also click **CHECK FOR UPDATES** in the bottom corner. Now and then an update is required, and the bot installs it by itself after the raid it's on.
+
+## Help
+
+Join [our Discord](https://notpaldea.net) and open a ticket. We're happy to help.
