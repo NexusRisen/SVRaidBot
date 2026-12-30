@@ -167,8 +167,18 @@ Go down this list in order. It's nearly always one of the first three.
 
 1. **Is the bot online in Discord?** If not, click **START ALL**. The bot only comes online after you do.
 2. **Are you using the right symbol?** It starts out as `$`, so it's `$addSudo`, not `!addSudo`. Check **CommandPrefix** under CONFIGURATION > Discord.
-3. **Is Message Content Intent on?** Check [Step 2](#step-2-make-your-discord-bot), number 4. After you turn it on, click **EXIT** and open the program again. To test it, tag the bot instead of using the symbol: `@YourBot ping`. If that works and `$ping` doesn't, this is your problem.
+3. **Is Message Content Intent on?** Check [Step 2](#step-2-make-your-discord-bot), number 4. After you turn it on, click **EXIT** and open the program again. To test it, tag the bot instead of using the symbol: `@YourBot ping`. If that works and `$ping` doesn't, this is your problem. [You can also just keep tagging the bot](#tag-the-bot-instead-of-using-a-symbol).
 4. **Can the bot see the channel?** Make sure it's allowed to view the channel and send messages there.
+
+### Tag the bot instead of using a symbol
+
+Every command also works if you tag the bot first and leave off the `$`. This works even when Message Content Intent is off:
+
+- `@YourBot ping`
+- `@YourBot addSudo @YourName`
+- `@YourBot aec`
+
+**Is your bot in big servers?** Once 10,000 or more people can see your bot, Discord makes you apply for Message Content Intent, and you can lose it until they approve you. The bot switches over by itself and keeps running, but everyone has to tag it to use commands in a server. The `$` still works in private messages to the bot. You can apply in the Developer Portal.
 
 ### The bot answers with an error
 
